@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeasiswaCheck | Fuzzy Mamdani</title>
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* RESET & TEMA GELAP (SOLID) */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117; 
+            color: #c9d1d9;
+            line-height: 1.6;
+        }
+
+        /* --- LAYOUT SATU HALAMAN PENUH (HERO) --- */
+        .hero-section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: #0f1620;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        /* NAVBAR SAMA SEPERTI SCREENSHOT */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        nav h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            color: #00f2fe;
+            letter-spacing: -0.5px;
+        }
+        .badge {
+            border: 1px solid #30363d;
+            padding: 0.4rem 1rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #4facfe;
+            text-transform: uppercase;
+        }
+
+        /* GRID HERO KIRI-KANAN */
+        .hero-layout {
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 5rem;
+            align-items: center;
+            margin-top: -50px; /* Menyeimbangkan posisi ke tengah */
+        }
+
+        /* TEKS KIRI */
+        .hero-teks h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 4rem;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            color: #ffffff;
+        }
+        .hero-teks p {
+            font-size: 1.125rem;
+            max-width: 500px;
+            margin-bottom: 2.5rem;
+        }
+
+        .btn-mulai {
+            display: inline-block;
+            background-color: #00f2fe;
+            color: #000;
+            padding: 0.8rem 1.8rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+
+        /* BOX KANAN */
+        .hero-box {
+            background-color: #1e293b;
+            border-radius: 12px;
+            border: 1px solid #30363d;
+            padding: 2.5rem;
+            aspect-ratio: 1.1 / 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .hero-box h3 { color: #fff; margin-bottom: 1.5rem; font-size: 1.5rem; font-family: 'Outfit', sans-serif;}
+        .hero-box ul { list-style: none; }
+        .hero-box li { margin-bottom: 1rem; padding-left: 1.5rem; position: relative; color: #c9d1d9;}
+        .hero-box li::before {
+            content: '•';
+            position: absolute;
+            left: 0;
+            color: #00f2fe;
+            font-size: 1.2rem;
+            font-weight: bold;
+            top: -2px;
+        }
+
+        /* --- KALKULATOR BAWAH --- */
+        .calc-section {
+            background-color: #090c10;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 0;
+        }
+        .calc-wrapper { max-width: 600px; margin: 0 auto; padding: 2rem; }
+        .calc-box {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 2rem;
+        }
+        .calc-title { text-align: center; color: #8b949e; margin-bottom: 2rem; font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase;}
+        
+        /* INPUT */
+        .input-group { margin-bottom: 1.5rem; }
+        .input-row { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+        .input-row label { color: #fff; font-weight: 600;}
+        .input-row strong { color: #00f2fe; }
+        input[type="range"] { 
+            width: 100%; height: 6px; background: #30363d; border-radius: 99px; outline: none; -webkit-appearance: none; cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 18px; height: 18px; background: #00f2fe; border-radius: 50%;
+        }
+
+        .btn-hitung {
+            width: 100%; padding: 1rem; background-color: #00f2fe; color: #000; border: none; border-radius: 8px; font-weight: 600; font-size: 1rem; cursor: pointer; margin-top: 1rem;
+        }
+
+        /* HASIL */
+        #hasil { display: none; margin-top: 1.5rem; background-color: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 2rem; }
+        .skor-box { display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 1.1rem; color: #fff;}
+        .hasil-status { font-size: 1.5rem; font-weight: bold; margin-bottom: 1rem;}
+        .ket-teks { background: #0d1117; padding: 1rem; border-radius: 8px; font-size: 0.95rem; border: 1px solid #30363d;}
+        .btn-reset { width: 100%; background: none; border: none; color: #8b949e; text-decoration: underline; cursor: pointer; margin-top: 1.5rem; font-family: 'Inter', sans-serif;}
+
+        @media (max-width: 768px) {
+            .hero-layout { grid-template-columns: 1fr; gap: 3rem; }
+            .hero-teks h1 { font-size: 2.5rem; }
+            .hero-box { aspect-ratio: auto; min-height: 350px; }
+            .hero-section { min-height: auto; padding-top: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HERO BAGIAN FULL 1 HALAMAN -->
+<div class="hero-section">
+    <nav>
+        <h2>BeasiswaCheck</h2>
+        <span class="badge">Logika Fuzzy - Shift C</span>
+    </nav>
+
+    <div class="container hero-layout">
+        <!-- Kiri -->
+        <div class="hero-teks">
+            <h1>Transparansi Kelayakan<br>Beasiswa.</h1>
+            <p>Sistem evaluasi cerdas beasiswa yang dirancang untuk menentukan kelayakan mahasiswa secara objektif melalui algoritma Logika Fuzzy.</p>
+            <a href="#kalkulator" class="btn-mulai">Mulai Pengecekan ↓</a>
+        </div>
+        
+        <!-- Kanan -->
+        <div class="hero-box">
+            <h3>Cara Kerja Sistem</h3>
+            <ul>
+                <li><strong>Proses Input Atribut:</strong> Menerima data masukan berupa angka pasti nilai IPK Akademik dan Penghasilan Orang Tua bulanan.</li>
+                <li><strong>Fuzzifikasi Mamdani:</strong> Pemetaan variabel pasti ke himpunan fuzzy dan evaluasi 8 aturan inferensi.</li>
+                <li><strong>Hasil Defuzzifikasi:</strong> Sistem menghasilkan batas kelulusan berupa persentase kelayakan mutlak yang akurat.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- BAGIAN KALKULATOR DI BAWAHNYA -->
+<div class="calc-section" id="kalkulator">
+    <div class="calc-wrapper">
+        <p class="calc-title">Mesin Logika Fuzzy Terpadu</p>
+        
+        <div class="calc-box">
+            <div class="input-group">
+                <div class="input-row">
+                    <label>IPK Akademik</label>
+                    <strong><span id="ipk-val">3.00</span> / 4.00</strong>
+                </div>
+                <input type="range" id="ipk" min="0" max="4" step="0.01" value="3.00" oninput="document.getElementById('ipk-val').innerText = this.value">
+            </div>
+
+            <div class="input-group">
+                <div class="input-row">
+                    <label>Penghasilan Orang Tua (Juta)</label>
+                    <strong><span id="gaji-val">5.0</span> Juta</strong>
+                </div>
+                <input type="range" id="gaji" min="0" max="15" step="0.1" value="5.0" oninput="document.getElementById('gaji-val').innerText = this.value">
+            </div>
+
+            <button class="btn-hitung" onclick="hitung()">Hitung Kelayakan</button>
+        </div>
+
+        <!-- HASIL PENENTUAN -->
+        <div id="hasil">
+            <div class="skor-box">
+                <span>Skor Kelayakan:</span>
+                <strong><span id="res-skor">0</span>%</strong>
+            </div>
+            <div class="hasil-status" id="res-status">-</div>
+            <div class="ket-teks" id="res-ket">-</div>
+            
+            <button class="btn-reset" onclick="reset()">Reset Kalkulator</button>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPT LOGIKA FUZZY MAMDANI -->
+<script src="fuzzy.js"></script>
+<script>
+    function hitung() {
+        const ipk  = parseFloat(document.getElementById("ipk").value);
+        const gaji = parseFloat(document.getElementById("gaji").value);
+
+        // Tahap 1: Fuzzifikasi
+        const muIpkRendah    = fuzzifyDown(ipk, 2.0, 2.75);
+        const muIpkSedang    = fuzzifyTriangle(ipk, 2.0, 2.75, 3.5);
+        const muIpkTinggi    = fuzzifyUp(ipk, 2.75, 3.5);
+        
+        const muGajiKecil    = fuzzifyDown(gaji, 3.0, 7.0);
+        const muGajiMenengah = fuzzifyTriangle(gaji, 3.0, 7.0, 11.0);
+        const muGajiBesar    = fuzzifyUp(gaji, 7.0, 11.0);
+
+        // Tahap 2: Evaluasi Himpunan Rule/Aturan Mamdani
+        const rules = [
+            { alpha: muIpkRendah, z: 20 },
+            { alpha: muGajiBesar, z: 20 },
+            { alpha: Math.min(muIpkRendah, muGajiKecil), z: 20 },
+            { alpha: Math.min(muIpkSedang, muGajiMenengah), z: 55 },
+            { alpha: Math.min(muIpkTinggi, muGajiMenengah), z: 55 },
+            { alpha: Math.min(muIpkSedang, muGajiKecil), z: 90 },
+            { alpha: Math.min(muIpkTinggi, muGajiKecil), z: 90 },
+            { alpha: Math.min(muIpkSedang, muGajiBesar), z: 20 },
+        ];
+
+        // Tahap 3: Proses Defuzzifikasi 
+        let totalW = 0, totalS = 0;
+        rules.forEach(r => { totalS += r.alpha * r.z; totalW += r.alpha; });
+        const skor = totalW > 0 ? Math.round(totalS / totalW) : 0;
+
+        // Tahap 4: Pengelompokan & Penampilan Data
+        let status, warna, ket;
+        if (skor < 40) {
+            status = "TIDAK DITERIMA"; warna = "#f85149";
+            ket = "Indikator kalkulasi gabungan IPK dan pendapatan rendah, tidak memenuhi ambang kelayakan penerimaan bantuan.";
+        } else if (skor < 70) {
+            status = "DIPERTIMBANGKAN"; warna = "#d29922";
+            ket = "Mahasiswa berada di nilai standar tengah. Evaluasi ulang via berkas fisik sangat disarankan untuk verifikasi lanjut.";
+        } else {
+            status = "SANGAT LAYAK"; warna = "#3fb950";
+            ket = "Mesin Fuzzy menyimpulkan kriteria mahasiswa adalah tepat sasaran dan sangat prioritas untuk menerima beasiswa studi.";
+        }
+
+        document.getElementById("res-skor").innerText = skor;
+        const elmStatus = document.getElementById("res-status");
+        elmStatus.innerText = status;
+        elmStatus.style.color = warna;
+        document.getElementById("res-ket").innerText = ket;
+        
+        document.getElementById("hasil").style.display = "block";
+        window.scrollBy({top: 400});
+    }
+
+    function reset() {
+        document.getElementById("hasil").style.display = "none";
+        document.getElementById("kalkulator").scrollIntoView();
+    }
+</script>
+
+</body>
+</html>
